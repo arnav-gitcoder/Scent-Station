@@ -1,94 +1,107 @@
-# Scent-Station website
+# Scent-Station
 
-An interactive 3D site for Scent-Station, a smart fragrance vending machine. Vanilla JavaScript, Three.js, GSAP ScrollTrigger, Lenis and Vite.
+**An interactive 3D website for a smart fragrance vending machine.** You walk up, pick one of twelve scents, pay by UPI and spray it on with a handheld hose. The machine is a concept, and this website shows how it would look and work.
 
-## Run it
+### [See it live: scent-station-ashy.vercel.app](https://scent-station-ashy.vercel.app)
+
+![The home page: a black and gold vending machine in 3D with twelve lit perfume bottles](docs/images/hero.jpg)
+
+Built with plain JavaScript, Three.js and GSAP. There is no framework, no backend and no downloaded 3D model: the machine, the bottles and the ingredients around them are made in code.
+
+## What you can do on the site
+
+- **Turn the machine.** Drag it, pick a scent, and watch the hose lift out and spray.
+- **Scroll through a purchase** in four steps, then see the machine come apart to show its parts.
+- **Watch one perfume bottle turn through all twelve scents** as you scroll. The liquid, light and floating ingredients change with each one.
+- **Browse the store** with search, filters, a bag and a wishlist that are still there when you come back.
+- **Find a sample station** by city or type of place.
+- **Watch the 32 second film** about the idea.
+
+| | |
+|---|---|
+| ![The machine pulled apart, with its touchscreen, payment panel, cartridges and spray hose labelled](docs/images/exploded-view.jpg) | ![A lavender perfume bottle in 3D with sprigs of lavender floating around it](docs/images/discover.jpg) |
+| ![The hose lifted out of the machine and spraying](docs/images/spray.jpg) | ![Concept pictures of the machine in a mall, a campus, a gym and an airport](docs/images/places.jpg) |
+
+## The hardest part: keeping it smooth
+
+An earlier version looked good but kept pausing while scrolling on a laptop without a dedicated graphics card. So every frame of a first visit was timed on that laptop (Intel UHD graphics, plugged in), scrolling from the top of the page to the bottom:
+
+| | Before | After |
+|---|---|---|
+| Pauses longer than 0.1 seconds | 10 per visit | 1 or 2 per visit |
+| Longest pause | 0.60 to 0.80 seconds | 0.17 seconds |
+
+*Before: 2 visits. After: 5 visits.*
+
+What made the difference:
+
+- **One shader at a time.** About 40 shaders used to be compiled together in the middle of a scroll. Now they are prepared one by one in the background, long before they are needed.
+- **One shared material for every floating ingredient**, so moving from one scent to the next compiles nothing new.
+- **Textures painted on the processor.** Painting labels and screens on the graphics chip was the likely cause of the longest pause.
+- **A warm-up behind the opening screen.** The browser draws small samples of the page there, so it has already done the slow first-time work when you start scrolling.
+- **Detail that fits the device.** The site checks the graphics chip, limits how many pixels it draws, and lowers the detail quickly if frames arrive late.
+
+If a browser can't show 3D, it gets still pictures instead. If someone has asked their device for less motion, the animations stay off.
+
+## Built with
+
+| | |
+|---|---|
+| 3D | [Three.js](https://threejs.org) |
+| Animation and scrolling | [GSAP](https://gsap.com) with ScrollTrigger, [Lenis](https://lenis.darkroom.engineering) |
+| Page | HTML, CSS and JavaScript modules, [Lucide](https://lucide.dev) icons |
+| Build and hosting | [Vite](https://vite.dev), [Vercel](https://vercel.com) |
+| Pictures and film | [Blender](https://www.blender.org), [Remotion](https://www.remotion.dev) |
+
+Libraries and fonts are part of the site, so it loads nothing from other servers.
+
+## Run it yourself
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```bash
+git clone https://github.com/arnav-gitcoder/Scent-Station.git
+cd Scent-Station
 npm install
-npm run dev            # work on it, at http://localhost:5173
-npm run build          # production files in dist/, with every library and font included
-npm run preview        # look at the built site
+npm run dev
 ```
 
-Opening `dist/index.html` by double-clicking will not work, because browsers block module scripts from files. Use `npm run preview` or any web host.
+Then open <http://localhost:5173>. No account, API key or database is needed.
 
-## Put it online
+## If you want to learn from the code
 
-`vercel.json` holds the build settings, security headers and caching rules for [Vercel](https://vercel.com). From this folder:
+| To see how | Read |
+|---|---|
+| A 3D machine is built from simple shapes | [`src/three/vending-machine.js`](src/three/vending-machine.js) |
+| The spray hose bends and moves | [`src/three/hose.js`](src/three/hose.js) |
+| The glass bottle and its liquid are made | [`src/three/bottle.js`](src/three/bottle.js) |
+| Scrolling drives a 3D scene | [`src/animations/showcase-timeline.js`](src/animations/showcase-timeline.js) |
+| Detail adapts to slow and fast devices | [`src/three/quality.js`](src/three/quality.js) |
+| Parts of a page load only when needed | [`src/components/lazy-sections.js`](src/components/lazy-sections.js) |
 
-```bash
-npx vercel@latest --prod
-```
+To change text, products, colours or pictures, see the [editing guide](docs/GUIDE.md).
 
-On another host, upload `dist/` after `npm run build`. Set `SITE_URL=https://your-address` for that build so the share image and canonical link are right.
+## What is real and what is a sample
 
-## How it is organised
+This is a concept, and no machine has been installed yet.
 
-```text
-index.html                 all page copy, contact details, and what search engines and shared links show
-public/
-  images/                  still of the machine, share.jpg (shown when the link is shared), products/<id>.webp (800 x 1000), showcase/<id>.webp (used when 3D is unavailable),
-                           scenes/ (the machine in four places, the bottle at home, all twelve in a line, the film's cover)
-  video/                   the brand film in two sizes. The phone size is used on screens up to 900 pixels wide
-  icons/                   favicon and app icons
-  fonts/                   Sora and Manrope, under the SIL Open Font License
-  404.html                 shown for a wrong address
-  textures/, models/       empty on purpose: the machine and its textures are made in code
-src/
-  main.js                  start-up order, and what happens when 3D is not available
-  components/              navbar, hero, store, product sheet, cart, station finder, business, footer...
-  three/                   scene, quality, vending-machine, hose, materials, lighting, particles, interactions, screens,
-                           and for the scroll showcase: showcase-scene, bottle, backdrop, ingredients
-  animations/              scroll (Lenis and ScrollTrigger), transitions (reveals, magnets, section jumps)
-  data/                    fragrances, showcase, stations, business
-  styles/                  variables, global, one file per area, animations, responsive
-  utils/                   storage (bag and wishlist), helpers
-```
+- Products, prices, ratings and stations are samples, and the site says so.
+- The machine's technology is planned, not built.
+- The pictures of machines in real-looking places are 3D renders.
+- The checkout stops before payment. The contact forms open the visitor's own email app, and the site has no server that could store anything.
 
-| To change | Edit |
-| --- | --- |
-| Products, prices, notes, colours | `src/data/fragrances.js` |
-| Scroll showcase: mood, colours, floating ingredients, scroll length | `src/data/showcase.js` (names and notes come from `fragrances.js`) |
-| Sample stations and cities | `src/data/stations.js` |
-| Places gallery: pictures and text | `index.html`, under `id="spots"` |
-| The film | replace the two files in `public/video/` and `public/images/scenes/film-poster.webp` |
-| Partnership offers | `src/data/business.js` |
-| Contact details | `index.html`: search for the email address. The forms and the privacy policy read it from the footer |
-| Page text | `index.html` |
-| How much detail the 3D draws on slow and fast devices | `src/three/quality.js` |
-| Privacy policy and terms | `src/components/footer.js` |
-| Colours, fonts, spacing | `src/styles/variables.css` |
-| Spray hose: length, where it points, timing | `src/three/hose.js` |
-| Camera angle in each scene | `WIDE` (desktop) and `TALL` (phone) in `src/three/scene.js` |
+## About this project
 
-The first twelve products fill the machine's twelve slots, in order. `src/data/showcase-first.js` keeps the four profiles the showcase started with, in case you want one back.
+The idea comes from the Innovation and Entrepreneurship course at Thapar Institute of Engineering and Technology, Patiala.
 
-Library versions are pinned in `package.json`. Nothing loads from another server: libraries and fonts are part of the site.
+I built the website with Claude, an AI assistant. I set the brief and the technology, reviewed each version and decided what to change. Claude wrote most of the code and made the 3D pictures and the film to that brief.
 
-## Performance
+**Next:** test it on real phones, add automated tests, and connect a real backend for stock and payments if the machine goes ahead.
 
-- The page is usable before any 3D code arrives, and WebGL is checked before that code is downloaded.
-- Features, stations and the business section load when they come near, or when the browser is idle.
-- Shaders compile in the background behind the opening screen, so the page does not freeze when the 3D appears.
-- `quality.js` picks a level from the graphics chip, limits the number of pixels drawn, and steps down within half a second if frames arrive late.
-- Drawing stops when a scene is off screen or the tab is hidden, and runs at half rate while nothing is being scrolled or touched. Shadows are redrawn only when something moves.
-- Browsers with no working graphics chip get still pictures. Add `?debug` to the address to force 3D there.
-- The machine is about 120 draw calls: static parts are merged, and the parts all cartridges share are instanced.
-- The film downloads only when someone presses play, and pauses when it is scrolled out of sight.
-- With `prefers-reduced-motion`, there is no smooth scrolling, loading screen, curtain or looping animation.
+## Contact
 
-## What is a demonstration
+**Arnav Srivastava**: [Portfolio](https://discover-arnav-srivastava.vercel.app) | [LinkedIn](https://www.linkedin.com/in/arnav-srivastava-tech) | [GitHub](https://github.com/arnav-gitcoder) | [Email](mailto:srivastavaarnav2004@gmail.com)
 
-- Products, prices and ratings are samples.
-- Stations are samples. No machine is installed. The pictures of machines in a mall, a campus, a gym and an airport are 3D renders, and the film is a concept film.
-- Checkout stops before payment and asks for no details. The bag and wishlist are saved only in the visitor's browser.
-- The partner and demo forms write a note that the visitor sends from their own email. The site itself sends and stores nothing.
-- The QR codes on the machine are patterns, not payment links.
-- The features under "Engineered for Everyday Luxury" are planned.
+## Credits
 
-## Before selling anything
-
-Have the privacy policy and terms reviewed. A real shop also needs a backend for payments, stock and orders. Swap the sample products and stations for real ones, then remove the demo notes.
+Fonts: Sora and Manrope, under the SIL Open Font License. Film music: "G Eazy NBA type" by Arulo, from Mixkit. Film sound effects: public domain recordings from Freesound.
