@@ -1,0 +1,62 @@
+/* The scroll-driven bottle. --steps comes from src/data/showcase.js, --step is how much scroll one step takes. */
+.showcase { position: relative; --steps: 8.39; --step: 100vh; height: calc(100vh + var(--steps) * var(--step)); height: calc(100svh + var(--steps) * var(--step)); }
+.show-pin, #showcase.skeleton { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; border-radius: 0; }
+.show-stage { position: absolute; inset: 0; } .show-stage canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .8s; } .show-stage.ready canvas { opacity: 1; }
+.show-stage img { position: absolute; left: 27.5%; top: 50%; translate: -50% -50%; height: 100%; width: auto; max-width: none; opacity: 0; transition: opacity .6s; } .show-stage img { -webkit-mask: radial-gradient(closest-side, #000 62%, transparent); mask: radial-gradient(closest-side, #000 62%, transparent); } .show-stage img.on { opacity: 1; }
+/* Soft joins with the sections above and below */
+.showcase::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 15vh; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
+.show-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(transparent, var(--bg) 92%); }
+.show-head { position: absolute; z-index: 2; left: 55%; right: var(--pad); top: clamp(92px, 13vh, 124px); display: flex; justify-content: space-between; gap: 20px; pointer-events: none; }
+.show-head h2 { margin: 0; font: 600 .86rem/1.4 var(--body); letter-spacing: .16em; color: var(--text); }
+.show-head p { margin: 0; } .show-head > * { white-space: nowrap; } .show-head a { position: relative; margin-left: 14px; color: var(--text); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; pointer-events: auto; } .show-head a::after { content: ""; position: absolute; inset: -14px -8px; } .show-head a:hover { color: var(--now, var(--gold)); }
+
+.scents { position: absolute; z-index: 1; left: 55%; right: var(--pad); top: clamp(112px, 16vh, 150px); bottom: 104px; display: grid; align-items: center; pointer-events: none; }
+.scents > * { grid-area: 1/1; }
+.scents .on { pointer-events: auto; }
+.scent-no { color: var(--mute); font: 500 .95rem/1 var(--head); } .scent-no b { color: var(--accent); font-weight: 600; }
+.scent h3, .finale h3 { margin: clamp(8px, 1.6vh, 18px) 0 clamp(6px, 1.2vh, 14px); font-size: clamp(2.7rem, min(5.5vw, 11vh), 6.6rem); line-height: .98; letter-spacing: -.055em; }
+.scent-tag { font: 400 clamp(1.08rem, min(1.6vw, 3vh), 1.6rem)/1.35 var(--head); letter-spacing: -.02em; color: var(--accent); }
+.scent-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(14px, 1.8vw, 30px); margin: clamp(14px, 3.6vh, 42px) 0 clamp(12px, 2.8vh, 32px); }
+.scent dt { color: #b3b3bc; font-size: .88rem; line-height: 1.5; }
+.scent-notes dd { margin-top: 4px; font: 500 clamp(1rem, 1.28vw, 1.22rem)/1.42 var(--head); letter-spacing: -.02em; } .scent-notes dd span:not(.sr) { display: block; }
+.scent-facts { display: grid; gap: clamp(4px, .9vh, 9px); max-width: 35em; margin-bottom: clamp(14px, 3vh, 34px); } .scent-facts div { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); align-items: baseline; } .scent-facts dd { font-size: 1rem; line-height: 1.45; }
+.finale p { max-width: 24em; font-size: 1.15rem; color: #d2d2d7; } .finale p + p { margin-top: 28px; }
+
+.show-nav { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: clamp(14px, 3vh, 30px); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(8px, 1.2vw, 20px); }
+.show-nav button { min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 9px 0; text-align: left; font: 500 .88rem/1.25 var(--body); color: #b9b9c2; transition: color .3s; }
+.show-nav span { word-spacing: 100vw; } /* one word per line, so all twelve match */
+.show-nav button:hover { color: var(--text); } .show-nav [aria-current] { color: var(--accent); font-weight: 700; } .show-nav button:active { opacity: .7; }
+.show-nav i { flex: 0 0 100%; height: 2px; border-radius: 2px; background: rgb(245 243 239 / .2); overflow: hidden; } .show-nav b { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* Twelve names do not fit across smaller screens, so they become a strip that follows the scroll */
+@media (max-width: 1180px), (max-aspect-ratio: 95/100) {
+  .show-nav { left: 0; right: 0; padding: 0 var(--pad); display: flex; gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 5%, #000 88%, transparent); }
+  .show-nav button { flex: 0 0 auto; white-space: nowrap; } .show-nav span { word-spacing: normal; }
+}
+
+/* One screen, switched by its buttons: reduced motion, or no animation library */
+@media (prefers-reduced-motion: reduce) { .showcase { height: auto; } }
+.showcase.flat { height: auto; } .flat .show-pin { position: relative; }
+.flat .scent { opacity: 0; visibility: hidden; transition: opacity .4s; } .flat .scent.on { opacity: 1; visibility: visible; }
+.flat .finale { display: none; } .flat .show-nav b { transition: transform .4s var(--out); } .flat .show-nav [aria-current] b { transform: none; }
+
+@media (max-width: 1080px) { .scents, .show-head { left: 53%; } .show-head h2 { letter-spacing: .08em; } .show-head a { margin-left: 8px; } .scent-notes dd { font-size: .98rem; } .scent-facts div { grid-template-columns: 7.4em minmax(0, 1fr); } .scent-facts dd { font-size: .94rem; } }
+@media (max-width: 960px) and (min-aspect-ratio: 95/100) { .show-head { flex-wrap: wrap; gap: 4px 20px; } .scents { top: 148px; } }
+/* Upright screens: bottle above, words below, and less scrolling */
+@media (max-aspect-ratio: 95/100) {
+  .showcase { --step: 62vh; }
+  .show-head { left: var(--pad); top: 46.5%; flex-wrap: wrap; gap: 6px 20px; } .show-head h2 { flex: 0 0 100%; font-size: .8rem; line-height: 20px; } .show-head p { margin-left: auto; font-size: .8rem; line-height: 20px; }
+  .scent-no { line-height: 20px; }
+  .scent-go { position: absolute; right: 0; top: -38px; } .scent-go .btn { min-height: 44px; padding: 0; box-shadow: none; overflow: visible; font-size: .92rem; color: var(--accent); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .scents { left: var(--pad); right: var(--pad); top: calc(46.5% + 26px); bottom: 84px; align-items: start; }
+  .show-stage img { left: 50%; top: 26.5%; height: 48%; }
+  .scent h3, .finale h3 { font-size: clamp(2.2rem, min(11.4vw, 6.4vh), 5.4rem); margin: 6px 0 2px; }
+  .scent-tag { font-size: clamp(1rem, 2.1vh, 1.5rem); }
+  .scent-notes { gap: 0 12px; margin: clamp(8px, 1.8vh, 26px) 0 clamp(8px, 1.6vh, 24px); }
+  .scent-notes dd { margin-top: 1px; font-size: clamp(.88rem, 1.75vh, 1.3rem); line-height: 1.34; }
+  .scent dt { font-size: .82rem; } .scent-facts { margin-bottom: clamp(8px, 1.8vh, 28px); gap: 3px; } .scent-facts dd { font-size: clamp(.88rem, 1.6vh, 1.1rem); line-height: 1.36; }
+  .show-nav { bottom: 14px; } .finale { padding-top: 1.5vh; } .finale p + p { margin-top: 18px; }
+}
+@media (min-width: 600px) and (max-aspect-ratio: 95/100) { .show-head { top: 54%; } .scents { top: calc(54% + 26px); } .show-stage img { top: 30%; height: 56%; } }
+@media (max-width: 560px) { .show-nav button { font-size: .8rem; align-content: start; padding-top: 6px; } .show-nav i { margin-bottom: 7px; } .scent-facts div { grid-template-columns: 6.6em minmax(0, 1fr); } }
+@media (max-width: 560px) and (max-height: 700px) { .show-head p { display: none; } .scents { top: calc(46.5% + 18px); } .scent-no { display: none; } .scent-go { top: -30px; } }

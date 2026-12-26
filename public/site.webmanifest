@@ -1,0 +1,13 @@
+{
+  "name": "Scent-Station",
+  "short_name": "Scent-Station",
+  "description": "Premium fragrance. Anytime. Anywhere.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#08090B",
+  "theme_color": "#08090B",
+  "icons": [
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,1 @@
+The machine's metal, glass and label textures are drawn in code when the page opens (`src/three/materials.js` and `src/three/screens.js`), so there is nothing to download. Put image textures here if you add any.

@@ -1,0 +1,9 @@
+/* Keyframes, entrances and the reduced-motion switch. */
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } .loader, .curtain { display: none !important; } }
+@keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@keyframes run { to { stroke-dashoffset: 22; } }
+@keyframes pulse { 0%, 60%, 100% { opacity: .16; } 25% { opacity: 1; } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+/* Safety net: if scripts never run, the opening screen still leaves */
+@keyframes give-up { to { opacity: 0; visibility: hidden; } }
